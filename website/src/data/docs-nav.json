@@ -8,6 +8,10 @@
       "slug": "index"
     },
     {
+      "label": "Revo 16K Fork Adaptation",
+      "slug": "fork/revo16k-zh-cn"
+    },
+    {
       "label": "Getting Started",
       "items": [
         {

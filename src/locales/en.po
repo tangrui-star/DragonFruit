@@ -12469,3 +12469,15 @@ msgstr "Two-Stage"
 #: src/components/settings/profileFormAtoms.tsx
 msgid "Two-Stage Motion"
 msgstr "Two-Stage Motion"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Burn-In Retract Distance 2 (mm)"
+msgstr "Burn-In Retract Distance 2 (mm)"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Retract Distance (mm)"
+msgstr "Retract Distance (mm)"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Retract Distance 2 (mm)"
+msgstr "Retract Distance 2 (mm)"

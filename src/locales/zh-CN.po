@@ -12470,3 +12470,15 @@ msgstr "两段式"
 #: src/components/settings/profileFormAtoms.tsx
 msgid "Two-Stage Motion"
 msgstr "普通层两段运动"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Burn-In Retract Distance 2 (mm)"
+msgstr "底层回程距离 2（mm）"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Retract Distance (mm)"
+msgstr "回程距离（mm）"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Retract Distance 2 (mm)"
+msgstr "回程距离 2（mm）"

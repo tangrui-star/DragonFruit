@@ -2748,9 +2748,12 @@ function PluginLocalMaterialSettingsSectionsBody({
             case 'Burn-in Lift Distance (mm)': return _(msg`Burn-in Lift Distance (mm)`);
             case 'Burn-in Lift Speed (mm/min)': return _(msg`Burn-in Lift Speed (mm/min)`);
             case 'Burn-in Retract Speed (mm/min)': return _(msg`Burn-in Retract Speed (mm/min)`);
+            case 'Burn-In Retract Distance 2 (mm)': return _(msg`Burn-In Retract Distance 2 (mm)`);
             case 'Normal Exposure (s)': return _(msg`Normal Exposure (s)`);
             case 'Lift Distance (mm)': return _(msg`Lift Distance (mm)`);
             case 'Lift Speed (mm/min)': return _(msg`Lift Speed (mm/min)`);
+            case 'Retract Distance (mm)': return _(msg`Retract Distance (mm)`);
+            case 'Retract Distance 2 (mm)': return _(msg`Retract Distance 2 (mm)`);
             case 'Retract Speed (mm/min)': return _(msg`Retract Speed (mm/min)`);
             case 'Wait Before Cure (s)': return _(msg`Wait Before Cure (s)`);
             case 'Wait After Cure (s)': return _(msg`Wait After Cure (s)`);
