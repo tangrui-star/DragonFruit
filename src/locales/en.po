@@ -12393,3 +12393,79 @@ msgstr "Zig Zag"
 #: src/supports/autoBracing/AutoBracingSettingsCard.tsx:163
 msgid "Zigzag chains step by their own rise — interval has no effect"
 msgstr "Zigzag chains step by their own rise — interval has no effect"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "{0} materials selected"
+msgstr "{0} materials selected"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "About material presets"
+msgstr "About material presets"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add {0} materials"
+msgstr "Add {0} materials"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add 1 material"
+msgstr "Add 1 material"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add materials"
+msgstr "Add materials"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "All Fields Single Step Motion"
+msgstr "All Fields Single Step Motion"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Burn-In Two-Stage Motion"
+msgstr "Burn-In Two-Stage Motion"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Choose a material preset to add."
+msgstr "Choose a material preset to add."
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Close material library"
+msgstr "Close material library"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Material Library"
+msgstr "Material Library"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Material Library for {0} {1}"
+msgstr "Material Library for {0} {1}"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "No material presets are available for {0}."
+msgstr "No material presets are available for {0}."
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "No presets here yet"
+msgstr "No presets here yet"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Search materials"
+msgstr "Search materials"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Select materials to add"
+msgstr "Select materials to add"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Tilting Vat"
+msgstr "Tilting Vat"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Two Stage"
+msgstr "Two Stage"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Two-Stage"
+msgstr "Two-Stage"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Two-Stage Motion"
+msgstr "Two-Stage Motion"

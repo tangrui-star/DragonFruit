@@ -68,6 +68,7 @@ export const PivotOrbitControls = React.forwardRef<PivotOrbitControlsImpl, Pivot
     const defaultCamera = useThree((state) => state.camera);
     const gl = useThree((state) => state.gl);
     const events = useThree((state) => state.events);
+    const regress = useThree((state) => state.performance.regress);
     const set = useThree((state) => state.set);
     const get = useThree((state) => state.get);
 
@@ -109,8 +110,14 @@ export const PivotOrbitControls = React.forwardRef<PivotOrbitControlsImpl, Pivot
     if (target) forwarded.target = target;
 
     React.useEffect(() => {
-      const onStartEvent = (event: unknown) => onStart?.(event);
-      const onChangeEvent = (event: unknown) => onChange?.(event);
+      const onStartEvent = (event: unknown) => {
+        regress();
+        onStart?.(event);
+      };
+      const onChangeEvent = (event: unknown) => {
+        regress();
+        onChange?.(event);
+      };
       const onEndEvent = (event: unknown) => onEnd?.(event);
       controls.addEventListener('start', onStartEvent);
       controls.addEventListener('change', onChangeEvent);
@@ -120,7 +127,7 @@ export const PivotOrbitControls = React.forwardRef<PivotOrbitControlsImpl, Pivot
         controls.removeEventListener('change', onChangeEvent);
         controls.removeEventListener('end', onEndEvent);
       };
-    }, [controls, onChange, onEnd, onStart]);
+    }, [controls, onChange, onEnd, onStart, regress]);
 
     React.useEffect(() => {
       if (!makeDefault) return;

@@ -70,6 +70,35 @@ export function SceneRenderBindings({
   return null;
 }
 
+export function AdaptiveSceneDpr({ maxDpr }: { maxDpr: number }) {
+  const initialDpr = useThree((state) => state.viewport.initialDpr);
+  const performanceCurrent = useThree((state) => state.performance.current);
+  const regress = useThree((state) => state.performance.regress);
+  const setDpr = useThree((state) => state.setDpr);
+
+  React.useEffect(() => {
+    const interactionEvents = [
+      'picking-orbit-start',
+      'picking-orbit-change',
+      'picking-pan-start',
+      'picking-pan-change',
+      'picking-zoom-start',
+      'picking-zoom-change',
+    ];
+    const onInteraction = () => regress();
+    interactionEvents.forEach((name) => window.addEventListener(name, onInteraction));
+    return () => interactionEvents.forEach((name) => window.removeEventListener(name, onInteraction));
+  }, [regress]);
+
+  React.useEffect(() => {
+    if (initialDpr <= 0) return;
+    const baseDpr = Math.min(initialDpr, maxDpr);
+    setDpr(Math.max(0.7, baseDpr * performanceCurrent));
+  }, [initialDpr, maxDpr, performanceCurrent, setDpr]);
+
+  return null;
+}
+
 export function PickingEmptySpaceHoverResetter({ enabled }: { enabled: boolean }) {
   const { hit } = usePicking();
   const wasEmptyRef = React.useRef<boolean>(false);

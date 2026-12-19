@@ -144,7 +144,7 @@ import {
   type MarqueePoint,
   type ProjectedMesh,
 } from './marqueeHitTest';
-import { PickingEmptySpaceHoverResetter, SceneRenderBindings } from './SceneCanvasInteractionBits';
+import { AdaptiveSceneDpr, PickingEmptySpaceHoverResetter, SceneRenderBindings } from './SceneCanvasInteractionBits';
 import { SceneRenderProfiler } from './SceneRenderProfiler';
 import { recordReactCommit } from '@/utils/debug/renderProfiler';
 
@@ -6788,11 +6788,13 @@ export function SceneCanvas({
         camera={defaultCamera}
         shadows={!isLinux}
         dpr={dynamicDpr}
+        performance={{ min: 0.5, max: 1, debounce: 180 }}
         gl={{ stencil: true, logarithmicDepthBuffer: false, powerPreference: 'high-performance' }}
         onPointerMissed={handleScenePointerMissed}
       >
         <React.Profiler id="df-scene" onRender={handleProfilerRender}>
         <SceneRenderProfiler />
+        <AdaptiveSceneDpr maxDpr={dynamicDpr[1]} />
         <SceneRenderBindings
           rendererRef={rendererRef}
           sceneRef={sceneRef}

@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "id": "phrozen-revo16k-profile",
   "name": "Phrozen Sonic Mighty Revo 16K",
-  "version": "0.1.0",
-  "description": "Phrozen Sonic Mighty Revo 16K 的实验性配置；首次打印前请使用校准件验证。",
+  "version": "0.2.0",
+  "description": "Phrozen Sonic Mighty Revo 16K 实验配置，含范思特刚性树脂实打参数基线。首次打印前请使用校准件验证。",
   "author": "Local DragonFruit fork",
   "printerPresets": [
     {
       "presetId": "phrozen-sonic-mighty-revo-16k-ctb",
-      "profileVersion": 1,
+      "profileVersion": 2,
       "manufacturer": "Phrozen",
       "family": "Sonic Mighty Revo",
       "name": "Sonic Mighty Revo 16K（实验配置）",
@@ -28,11 +28,99 @@
         "resolutionY": 6230,
         "outputFormat": ".ctb",
         "formatVersion": "v5enc",
-        "settingsMode": "simple",
+        "settingsMode": "twostage",
         "mirrorX": false,
         "mirrorY": true
       }
     }
   ],
-  "materialTemplates": []
+  "materialTemplates": [
+    {
+      "templateId": "fanste-rigid-revo16k-050",
+      "profileVersion": 1,
+      "name": "范思特刚性树脂（灰/红蜡未区分）0.05 mm",
+      "brand": "范思特",
+      "currencyCode": "CNY",
+      "bottlePrice": 0,
+      "bottleCapacityMl": 1000,
+      "resinFamily": "other",
+      "scaleCompensationPct": { "x": 0, "y": 0, "z": 0 },
+      "layerHeightMm": 0.05,
+      "normalExposureSec": 3.5,
+      "bottomExposureSec": 50,
+      "bottomLayerCount": 5,
+      "liftDistanceMm": 5,
+      "liftSpeedMmMin": 45,
+      "retractSpeedMmMin": 120,
+      "localSettingsByOutput": {
+        ".ctb": {
+          "layerHeightMm": 0.05,
+          "normalExposureSec": 3.5,
+          "bottomExposureSec": 50,
+          "bottomLayerCount": 5,
+          "transitionLayerCount": 6,
+          "bottomLiftDistanceMm": 5,
+          "bottomLiftDistance2Mm": 3,
+          "bottomLiftSpeedMmMin": 60,
+          "bottomLiftSpeed2MmMin": 60,
+          "bottomRetractSpeedMmMin": 120,
+          "bottomRetractSpeed2MmMin": 120,
+          "liftDistanceMm": 5,
+          "liftDistance2Mm": 3,
+          "liftSpeedMmMin": 45,
+          "liftSpeed2MmMin": 60,
+          "retractSpeedMmMin": 120,
+          "retractSpeed2MmMin": 120,
+          "waitTimeBeforeCureSec": 0,
+          "waitTimeAfterCureSec": 0,
+          "waitTimeAfterLiftSec": 3
+        }
+      }
+    }
+  ],
+  "materialPresets": [
+    {
+      "templateId": "fanste-rigid-revo16k-050",
+      "profileVersion": 1,
+      "validForPresets": ["phrozen-sonic-mighty-revo-16k-ctb"],
+      "name": "范思特刚性树脂（灰/红蜡未区分）0.05 mm",
+      "brand": "范思特",
+      "currencyCode": "CNY",
+      "bottlePrice": 0,
+      "bottleCapacityMl": 1000,
+      "resinFamily": "other",
+      "scaleCompensationPct": { "x": 0, "y": 0, "z": 0 },
+      "layerHeightMm": 0.05,
+      "normalExposureSec": 3.5,
+      "bottomExposureSec": 50,
+      "bottomLayerCount": 5,
+      "liftDistanceMm": 5,
+      "liftSpeedMmMin": 45,
+      "retractSpeedMmMin": 120,
+      "localSettingsByOutput": {
+        ".ctb": {
+          "layerHeightMm": 0.05,
+          "normalExposureSec": 3.5,
+          "bottomExposureSec": 50,
+          "bottomLayerCount": 5,
+          "transitionLayerCount": 6,
+          "bottomLiftDistanceMm": 5,
+          "bottomLiftDistance2Mm": 3,
+          "bottomLiftSpeedMmMin": 60,
+          "bottomLiftSpeed2MmMin": 60,
+          "bottomRetractSpeedMmMin": 120,
+          "bottomRetractSpeed2MmMin": 120,
+          "liftDistanceMm": 5,
+          "liftDistance2Mm": 3,
+          "liftSpeedMmMin": 45,
+          "liftSpeed2MmMin": 60,
+          "retractSpeedMmMin": 120,
+          "retractSpeed2MmMin": 120,
+          "waitTimeBeforeCureSec": 0,
+          "waitTimeAfterCureSec": 0,
+          "waitTimeAfterLiftSec": 3
+        }
+      }
+    }
+  ]
 }

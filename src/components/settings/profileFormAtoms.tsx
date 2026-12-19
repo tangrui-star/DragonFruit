@@ -2732,6 +2732,7 @@ function PluginLocalMaterialSettingsSectionsBody({
     const localizePluginSettingText = (text: string) => {
         switch (text) {
             case 'Simple': return _(msg`Simple`);
+            case 'Two-Stage': return _(msg`Two-Stage`);
             case 'Meta': return _(msg`Meta`);
             case 'General Settings': return _(msg`General Settings`);
             case 'Burn In Layers': return _(msg`Burn In Layers`);
@@ -2739,6 +2740,8 @@ function PluginLocalMaterialSettingsSectionsBody({
             case 'Normal Layers': return _(msg`Normal Layers`);
             case 'Timing': return _(msg`Timing`);
             case 'Light Settings': return _(msg`Light Settings`);
+            case 'Burn-In Two-Stage Motion': return _(msg`Burn-In Two-Stage Motion`);
+            case 'Two-Stage Motion': return _(msg`Two-Stage Motion`);
             case 'Layer Thickness (mm)': return _(msg`Layer Thickness (mm)`);
             case 'Transition Layers': return _(msg`Transition Layers`);
             case 'Burn-in Exposure (s)': return _(msg`Burn-in Exposure (s)`);

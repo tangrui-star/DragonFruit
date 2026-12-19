@@ -879,7 +879,7 @@ msgstr "从设备库添加第一台打印机，即可使用为其定制的材料
 
 #: src/components/printers/PrinterVariantPickerModal.tsx:730
 msgid "Added"
-msgstr "额外的"
+msgstr "已添加"
 
 #: src/components/settings/UvToolsSettingsTab.tsx:134
 msgid "Adds a “Send to UVTools” option in the slicing panel."
@@ -12394,3 +12394,79 @@ msgstr "锯齿形"
 #: src/supports/autoBracing/AutoBracingSettingsCard.tsx:163
 msgid "Zigzag chains step by their own rise — interval has no effect"
 msgstr "曲折的链条随着自身的上升而一步步——间隔没有效果"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "{0} materials selected"
+msgstr "{0} 种材料已选中"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "About material presets"
+msgstr "关于材料预设"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add {0} materials"
+msgstr "添加 {0} 种材料"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add 1 material"
+msgstr "添加 1 种材料"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Add materials"
+msgstr "添加材料"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "All Fields Single Step Motion"
+msgstr "全字段单段运动"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Burn-In Two-Stage Motion"
+msgstr "底层两段运动"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Choose a material preset to add."
+msgstr "选择要添加的材料预设。"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Close material library"
+msgstr "关闭材料库"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Material Library"
+msgstr "材料库"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Material Library for {0} {1}"
+msgstr "适用于 {0} {1} 的材料库"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "No material presets are available for {0}."
+msgstr "暂无适用于 {0} 的材料预设。"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "No presets here yet"
+msgstr "暂无材料预设"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Search materials"
+msgstr "搜索材料"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Select materials to add"
+msgstr "选择要添加的材料"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Tilting Vat"
+msgstr "倾斜料槽"
+
+#: src/components/settings/ProfileSettingsModal.tsx
+msgid "Two Stage"
+msgstr "两段式"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Two-Stage"
+msgstr "两段式"
+
+#: src/components/settings/profileFormAtoms.tsx
+msgid "Two-Stage Motion"
+msgstr "普通层两段运动"

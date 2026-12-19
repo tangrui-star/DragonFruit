@@ -142,6 +142,12 @@ function materialSharingPrinters(printers: PrinterProfile[], ownerId: string | u
 
 const materialOwnedByMessage = (ownerName: string) => msg`Owned by ${ownerName}`;
 const materialSharedWithMessage = (machineNames: string) => msg`Shared with ${machineNames}`;
+const materialLibraryTitleMessage = (manufacturer: string, printerName: string) =>
+  msg`Material Library for ${manufacturer} ${printerName}`;
+const materialPresetEmptyMessage = (printerName: string) =>
+  msg`No material presets are available for ${printerName}.`;
+const selectedMaterialCountMessage = (count: number) => msg`${count} materials selected`;
+const addMaterialsCountMessage = (count: number) => msg`Add ${count} materials`;
 const tankMaterialsMismatchMessage = msg({
   message: 'Tank materials have incompatible settings. Please click to resolve mismatches.',
   comment: 'Tooltip on the warning between two Multi-Tank tank labels whose materials would print different layer stacks.',
@@ -908,7 +914,12 @@ export function ProfileSettingsModal({
     if (!selectedPrinter) return [] as Array<{ value: string; label: string; isDefault?: boolean }>;
     return getAvailableSettingsModeOptions(selectedPrinter.display.outputFormat).map((option) => ({
       ...option,
-      label: option.label === 'Simple' ? _(msg`Simple`) : option.label === 'Advanced' ? _(msg`Advanced`) : option.label,
+      label: option.label === 'Simple' ? _(msg`Simple`)
+        : option.label === 'Advanced' ? _(msg`Advanced`)
+          : option.label === 'Two Stage' ? _(msg`Two Stage`)
+            : option.label === 'Tilting Vat' ? _(msg`Tilting Vat`)
+              : option.label === 'All Fields Single Step Motion' ? _(msg`All Fields Single Step Motion`)
+                : option.label,
     }));
   }, [selectedPrinter]);
 
@@ -1305,7 +1316,7 @@ export function ProfileSettingsModal({
   const groupedFilteredMaterialPresets = React.useMemo(() => {
     const grouped = new Map<string, typeof filteredMaterialPresets>();
     filteredMaterialPresets.forEach((preset) => {
-      const family = RESIN_FAMILY_OPTIONS.find((option) => option.value === preset.resinFamily)?.label ?? 'Other';
+      const family = preset.resinFamily;
       const current = grouped.get(family);
       if (current) current.push(preset);
       else grouped.set(family, [preset]);
@@ -6101,8 +6112,12 @@ export function ProfileSettingsModal({
                     <FlaskConical className="w-4 h-4" style={{ color: 'var(--accent)' }} />
                   </span>
                   <div>
-                    <h3 className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>Material Library{selectedPrinter ? ` for ${selectedPrinter.manufacturer} ${selectedPrinter.name}` : ''}</h3>
-                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>Choose an official material preset to add.</p>
+                    <h3 className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
+                      {selectedPrinter
+                        ? _(materialLibraryTitleMessage(selectedPrinter.manufacturer ?? '', selectedPrinter.name ?? ''))
+                        : _(msg`Material Library`)}
+                    </h3>
+                    <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{_(msg`Choose a material preset to add.`)}</p>
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -6111,8 +6126,8 @@ export function ProfileSettingsModal({
                     size="sm"
                     type="button"
                     onClick={() => setShowMaterialLibraryExplainer(true)}
-                    aria-label="About material presets"
-                    title="About material presets"
+                    aria-label={_(msg`About material presets`)}
+                    title={_(msg`About material presets`)}
                   >
                     <Info className="w-4 h-4" />
                   </IconButton>
@@ -6121,7 +6136,7 @@ export function ProfileSettingsModal({
                     size="sm"
                     type="button"
                     onClick={() => setShowMaterialPresetPicker(false)}
-                    aria-label="Close material library"
+                    aria-label={_(msg`Close material library`)}
                   >
                     <X className="w-4 h-4" />
                   </IconButton>
@@ -6135,7 +6150,7 @@ export function ProfileSettingsModal({
                       <input
                         value={materialPresetSearch}
                         onChange={(event) => setMaterialPresetSearch(event.target.value)}
-                        placeholder="Search materials"
+                        placeholder={_(msg`Search materials`)}
                         className="ui-input w-full h-8 text-xs"
                         style={{ paddingLeft: '2.5rem', paddingRight: '0.625rem' }}
                       />
@@ -6215,10 +6230,10 @@ export function ProfileSettingsModal({
                     <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center px-6">
                       <Frown className="w-16 h-16 mb-3" style={{ color: 'var(--text-muted)' }} strokeWidth={1.5} />
                       <div className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
-                        No presets here yet
+                        {_(msg`No presets here yet`)}
                       </div>
                       <p className="mt-1 text-xs leading-snug max-w-[340px]" style={{ color: 'var(--text-muted)' }}>
-                        We searched high and low, but there are no material presets for {selectedPrinter.name} yet. We're working on adding some soon.
+                        {_(materialPresetEmptyMessage(selectedPrinter.name))}
                       </p>
                     </div>
                   ) : (
@@ -6290,7 +6305,7 @@ export function ProfileSettingsModal({
                                     className="text-[11px] rounded-full border px-1.5 py-0.5 font-semibold whitespace-nowrap"
                                     style={{ borderColor: 'color-mix(in srgb, var(--accent-secondary), var(--border-subtle) 35%)', color: 'var(--accent-secondary)' }}
                                   >
-                                    Added
+                                    {_(msg`Added`)}
                                   </span>
                                 )}
                               </div>
@@ -6317,7 +6332,7 @@ export function ProfileSettingsModal({
                             <div className="flex items-center gap-2 mb-1.5 px-0.5">
                               <div className="w-1.5 h-1.5 rounded-full shrink-0" style={{ background: familyColor }} />
                               <span className="text-[11px] font-bold uppercase tracking-widest" style={{ color: familyColor }}>
-                                {group.family}
+                                {localizedResinFamilyLabel(group.family as MaterialProfile['resinFamily'])}
                               </span>
                             </div>
                             <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5">
@@ -6337,8 +6352,8 @@ export function ProfileSettingsModal({
               <div className="flex items-center justify-between gap-3 px-3 py-3 border-t shrink-0" style={{ borderColor: 'var(--border-subtle)', background: 'color-mix(in srgb, var(--surface-1), transparent 8%)' }}>
                 <span className="text-[12px]" style={{ color: 'var(--text-muted)' }}>
                   {selectedLibraryMaterialKeys.size > 0
-                    ? `${selectedLibraryMaterialKeys.size} material${selectedLibraryMaterialKeys.size !== 1 ? 's' : ''} selected`
-                    : 'Select materials to add'}
+                    ? _(selectedMaterialCountMessage(selectedLibraryMaterialKeys.size))
+                    : _(msg`Select materials to add`)}
                 </span>
                 <Button
                   type="button"
@@ -6349,8 +6364,10 @@ export function ProfileSettingsModal({
                 >
                   <Plus className="w-3.5 h-3.5" />
                   {selectedLibraryMaterialKeys.size > 0
-                    ? `Add ${selectedLibraryMaterialKeys.size} Material${selectedLibraryMaterialKeys.size !== 1 ? 's' : ''}`
-                    : 'Add Materials'}
+                    ? selectedLibraryMaterialKeys.size === 1
+                      ? _(msg`Add 1 material`)
+                      : _(addMaterialsCountMessage(selectedLibraryMaterialKeys.size))
+                    : _(msg`Add materials`)}
                 </Button>
               </div>
             </div>
