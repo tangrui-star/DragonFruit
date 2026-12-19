@@ -97,6 +97,9 @@ See the [localization guide](docs/dev/localization.md) for details on DragonFrui
 setup, including supported locales, catalog structure, workflow commands, and
 runtime language selection.
 
+This fork's [Revo 16K / Simplified Chinese notes](docs/fork/revo16k-zh-cn.md)
+document its printer profile, Chinese build command, and versioning rules.
+
 Help translate DragonFruit at **[translate.dragonfruit-slicer.com](https://translate.dragonfruit-slicer.com/)**.
 
 ## Project structure

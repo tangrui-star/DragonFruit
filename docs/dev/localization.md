@@ -5,7 +5,7 @@ UI translations. Strings are marked in the source with the Lingui macros
 (`` t`…` ``, `` msg`…` `` resolved via `useLingui()`, or `<Trans>`), and the SWC
 plugin transforms them at build time.
 
-**Supported locales:** English (source), Spanish, German, French, Slovak, Czech, Brazilian Portuguese, Italian, Dutch.
+**Supported locales:** English (source), Spanish, German, French, Slovak, Czech, Brazilian Portuguese, Italian, Dutch, Simplified Chinese (`zh-CN`, carried by the `revo16k-adaptation` fork).
 
 ## Catalogs
 
@@ -60,7 +60,9 @@ git push               # Crowdin picks up the source changes
 
 Head to **[translate.dragonfruit-slicer.com](https://translate.dragonfruit-slicer.com/)**
 to contribute translations for Spanish, German, French, or request a new
-locale.
+upstream locale. The Revo 16K fork keeps its `zh-CN` catalog in
+`src/locales/zh-CN.po` and compiles it locally; it is not currently part of the
+upstream Crowdin export.
 
 ### Promoting a language to the app
 

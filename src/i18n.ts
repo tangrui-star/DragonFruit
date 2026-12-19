@@ -1,7 +1,7 @@
 import { i18n } from "@lingui/core";
 import { messages as enMessages } from "./locales/en.js";
 
-export const SUPPORTED_LOCALES = ["en", "es", "de", "fr", "sk", "cs", "pt", "it", "nl"] as const;
+export const SUPPORTED_LOCALES = ["en", "es", "de", "fr", "sk", "cs", "pt", "it", "nl", "zh-CN"] as const;
 export type Locale = (typeof SUPPORTED_LOCALES)[number];
 
 // Native-language labels for the language switcher.
@@ -15,10 +15,12 @@ export const LOCALE_LABELS: Record<Locale, string> = {
   pt: "Português (BR)",
   it: "Italiano",
   nl: "Nederlands",
+  "zh-CN": "简体中文",
 };
 
 const STORAGE_KEY = "dragonfruit.locale";
-const DEFAULT_LOCALE: Locale = "en";
+const DEFAULT_LOCALE: Locale = "zh-CN";
+const BOOTSTRAP_LOCALE = "en";
 
 function isSupported(value: string): value is Locale {
   return (SUPPORTED_LOCALES as readonly string[]).includes(value);
@@ -27,14 +29,14 @@ function isSupported(value: string): value is Locale {
 // Bootstrap: activate English immediately so components render without waiting.
 // The compiled catalog must be loaded (not {}) so SSR/SSG can resolve the SWC-
 // generated message IDs; an empty catalog would cause "Uncompiled message" errors.
-i18n.load(DEFAULT_LOCALE, enMessages);
-i18n.activate(DEFAULT_LOCALE);
+i18n.load(BOOTSTRAP_LOCALE, enMessages);
+i18n.activate(BOOTSTRAP_LOCALE);
 
 // Resolve the initial locale, client-side only:
 //   1. an explicit user choice persisted in localStorage, else
 //   2. a build-time override via NEXT_PUBLIC_DF_LOCALE (forcing a language
 //      for demos/CI), else
-//   3. the browser/OS preferred language (navigator.language prefix), else
+//   3. the browser/OS preferred language, else
 //   4. the default locale.
 export function detectInitialLocale(): Locale {
   if (typeof window === "undefined") return DEFAULT_LOCALE;
@@ -49,8 +51,11 @@ export function detectInitialLocale(): Locale {
   const forced = process.env.NEXT_PUBLIC_DF_LOCALE;
   if (forced && isSupported(forced)) return forced;
 
-  const prefix = navigator.language?.split("-")[0]?.toLowerCase();
-  if (prefix && isSupported(prefix)) return prefix;
+  const browserLocale = navigator.language?.toLowerCase();
+  if (browserLocale === "zh" || browserLocale?.startsWith("zh-")) return "zh-CN";
+
+  const prefix = browserLocale?.split("-")[0];
+  if (prefix && isSupported(prefix) && prefix !== "en") return prefix;
 
   return DEFAULT_LOCALE;
 }

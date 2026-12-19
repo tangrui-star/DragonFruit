@@ -574,6 +574,16 @@ export function ProfileSettingsModal({
 
   const profileState = React.useSyncExternalStore(subscribeToProfileStore, getProfileStoreSnapshot, getProfileStoreServerSnapshot);
   const { _ } = useLingui();
+  const localizedResinFamilyLabel = (family: MaterialProfile['resinFamily']) => {
+    switch (family) {
+      case 'standard': return _(msg`Standard`);
+      case 'abs-like': return _(msg`ABS-like`);
+      case 'tough': return _(msg`Tough`);
+      case 'flexible': return _(msg`Flexible`);
+      case 'engineering': return _(msg`Engineering`);
+      default: return _(msg`Other`);
+    }
+  };
   const [selectedPrinterId, setSelectedPrinterId] = React.useState<string | null>(null);
   const lastSyncedActivePrinterRef = React.useRef<string | null>(null);
   const [selectedMaterialId, setSelectedMaterialId] = React.useState<string | null>(null);
@@ -615,7 +625,7 @@ export function ProfileSettingsModal({
   const [deleteConfirmTarget, setDeleteConfirmTarget] = React.useState<DeleteConfirmTarget | null>(null);
   const [tankMismatchPair, setTankMismatchPair] = React.useState<{ leftId: string; rightId: string } | null>(null);
   const [editMaterialDraft, setEditMaterialDraft] = React.useState<MaterialDraft>({
-    name: 'Standard 405nm',
+    name: '默认 405 nm 树脂（参数待确认）',
     brand: 'Default',
     currencyCode: 'USD',
     bottlePrice: 24.99,
@@ -896,7 +906,10 @@ export function ProfileSettingsModal({
 
   const selectedSettingsModeOptions = React.useMemo(() => {
     if (!selectedPrinter) return [] as Array<{ value: string; label: string; isDefault?: boolean }>;
-    return getAvailableSettingsModeOptions(selectedPrinter.display.outputFormat);
+    return getAvailableSettingsModeOptions(selectedPrinter.display.outputFormat).map((option) => ({
+      ...option,
+      label: option.label === 'Simple' ? _(msg`Simple`) : option.label === 'Advanced' ? _(msg`Advanced`) : option.label,
+    }));
   }, [selectedPrinter]);
 
   const selectedResolvedSettingsMode = React.useMemo(() => {
@@ -1395,7 +1408,7 @@ export function ProfileSettingsModal({
   const registeredNetworkModeOptions = React.useMemo<Array<{ value: PrinterOutputFormat; label: string }>>(() => {
     const modes = recomputeOn(profileState, getAvailableProfileNetworkModes);
     return [
-      { value: '', label: 'None (Local only)' },
+      { value: '', label: _(msg`None (Local only)`) },
       ...modes.map((mode) => ({
         value: mode.mode,
         label: mode.displayName,
@@ -1809,8 +1822,8 @@ export function ProfileSettingsModal({
     ? 'color-mix(in srgb, var(--surface-2), white 20%)'
     : '#1c2027';
   const printerSectionTitle = shouldRenderFleetRail
-    ? `${selectedPrinter?.name ?? 'Printer'} Fleet`
-    : '3D Printer';
+    ? `${selectedPrinter?.name ?? _(msg`Printer`)} ${_(msg`Fleet`)}`
+    : _(msg`3D Printer`);
   const moveDraggedPrinter = React.useCallback((draggedId: string, beforeId?: string | null) => {
     if (!draggedId) return;
     movePrinterProfile(draggedId, beforeId ?? undefined);
@@ -3989,14 +4002,14 @@ export function ProfileSettingsModal({
               <Box className="w-4 h-4" style={{ color: 'var(--accent)' }} />
             </span>
             <h2 className="text-base font-semibold" style={{ color: 'var(--text-strong)' }}>
-                  Printer & Material Profiles
+                  <Trans>Printer &amp; Material Profiles</Trans>
             </h2>
           </div>
           <IconButton
             variant="surface"
             size="sm"
             onClick={requestClose}
-            aria-label="Close"
+            aria-label={_(msg`Close`)}
             type="button"
           >
             <X className="w-4 h-4" />
@@ -4016,7 +4029,7 @@ export function ProfileSettingsModal({
             >
               <AlertTriangle className="w-4 h-4 mt-0.5 shrink-0" style={{ color: '#d97706' }} />
               <span>
-                <strong style={{ color: 'var(--text-strong)' }}>Safety warning:</strong> Custom, non-official profiles may increase the risk of print failure and can potentially damage the machine or cause personal injury. Verify all settings carefully before printing.
+                <strong style={{ color: 'var(--text-strong)' }}><Trans>Safety warning:</Trans></strong> <Trans>Custom, non-official profiles may increase the risk of print failure and can potentially damage the machine or cause personal injury. Verify all settings carefully before printing.</Trans>
               </span>
             </div>
           )}
@@ -4040,10 +4053,10 @@ export function ProfileSettingsModal({
                 </div>
 
                 <h4 className="text-2xl font-semibold" style={{ color: 'var(--text-strong)' }}>
-                  Welcome to Printer Profiles
+                  <Trans>Welcome to Printer Profiles</Trans>
                 </h4>
                 <p className="mt-2 text-sm leading-relaxed" style={{ color: 'var(--text-muted)' }}>
-                  Add your first printer from the library to unlock a tailored materials list and printer-specific defaults.
+                  <Trans>Add your first printer from the library to unlock a tailored materials list and printer-specific defaults.</Trans>
                 </p>
 
                 <Button
@@ -4071,7 +4084,7 @@ export function ProfileSettingsModal({
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                     {shouldRenderFleetRail
                       ? `Showing connected devices for ${selectedPrinter?.name ?? 'selected profile'}.`
-                      : 'Each printer can store its own image and has a dedicated set of compatible material profiles.'}
+                      : _(msg`Each printer can store its own image and has a dedicated set of compatible material profiles.`)}
                   </p>
                 </div>
 
@@ -4087,8 +4100,8 @@ export function ProfileSettingsModal({
                         borderColor: 'var(--border-subtle)',
                         background: 'var(--surface-1)',
                       }}
-                      aria-label="Move selected printer left"
-                      title="Move selected printer left"
+                      aria-label={_(msg`Move selected printer left`)}
+                      title={_(msg`Move selected printer left`)}
                     >
                       <ChevronLeft className="w-3.5 h-3.5" />
                     </Button>
@@ -4102,8 +4115,8 @@ export function ProfileSettingsModal({
                         borderColor: 'var(--border-subtle)',
                         background: 'var(--surface-1)',
                       }}
-                      aria-label="Move selected printer right"
-                      title="Move selected printer right"
+                      aria-label={_(msg`Move selected printer right`)}
+                      title={_(msg`Move selected printer right`)}
                     >
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Button>
@@ -4141,7 +4154,7 @@ export function ProfileSettingsModal({
                     const reachable = printerReachabilityByDeviceId[device.id] !== false;
                     const online = device.connected === true && reachable;
                     const cardTitle = device.displayName || device.hostName || device.ipAddress;
-                    const statusLabel = online ? 'Online' : device.connected ? 'Limited' : 'Offline';
+                    const statusLabel = online ? _(msg`Online`) : device.connected ? _(msg`Limited`) : _(msg`Offline`);
 
                     return <PrinterRailCard
                       key={device.id}
@@ -4161,7 +4174,7 @@ export function ProfileSettingsModal({
                       imageFallback: (
                         <>
                           {online ? <Wifi className="w-5 h-5 mx-auto mb-1" /> : <WifiOff className="w-5 h-5 mx-auto mb-1" />}
-                          {online ? 'Online' : 'Offline'}
+                          {online ? <Trans>Online</Trans> : <Trans>Offline</Trans>}
                         </>
                       ),
                       imageOverlay: (
@@ -4233,9 +4246,9 @@ export function ProfileSettingsModal({
                     : undefined;
                   const hasOfficialUpdate = officialPrinterUpdateIds.has(printer.id);
                   const cardBadgeText = printer.isCustom
-                    ? 'CUSTOM'
+                    ? _(msg`CUSTOM`)
                     : platformBadge?.text;
-                  const resolvedCardBadgeText = hasOfficialUpdate ? 'UPDATE' : cardBadgeText;
+                  const resolvedCardBadgeText = hasOfficialUpdate ? _(msg`UPDATE`) : cardBadgeText;
                   const bitDepthBits = Number.isFinite(Number(printer.bitDepth?.bits))
                     ? Math.round(Number(printer.bitDepth?.bits))
                     : null;
@@ -4292,7 +4305,7 @@ export function ProfileSettingsModal({
                         <span className="relative top-[0.5px]">{bitDepthLabel}</span>
                       </span>
                     ) : null,
-                    imageFallback: isGenericPrinter ? <><Printer className="w-5 h-5 mx-auto mb-1" />Generic</> : <><ImagePlus className="w-5 h-5 mx-auto mb-1" />No image</>,
+                    imageFallback: isGenericPrinter ? <><Printer className="w-5 h-5 mx-auto mb-1" /><Trans>Generic</Trans></> : <><ImagePlus className="w-5 h-5 mx-auto mb-1" /><Trans>No image</Trans></>,
                     imageOverlay: (isNetworkConnected || isNetworkOffline) ? (
                       <span
                         className="pointer-events-none absolute top-1 left-1 z-10 inline-flex h-7 w-7 items-center justify-center rounded-full border"
@@ -4339,7 +4352,7 @@ export function ProfileSettingsModal({
                       </span>
                     ) : null,
                     title: printer.name,
-                    subtitle: printer.manufacturer || 'Generic',
+                    subtitle: printer.manufacturer || _(msg`Generic`),
                     footer: missingPlugin ? (
                       <Button
                         type="button"
@@ -4511,7 +4524,7 @@ export function ProfileSettingsModal({
                         style={{ color: 'var(--text-strong)' }}
                       >
                         <Edit3 className="w-3.5 h-3.5" />
-                        Edit
+                        <Trans>Edit</Trans>
                       </Button>
                       <Button
                         type="button"
@@ -4521,7 +4534,7 @@ export function ProfileSettingsModal({
                         style={{ color: 'var(--text-strong)' }}
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        Import
+                        <Trans>Import</Trans>
                       </Button>
                       <Button
                         type="button"
@@ -4531,7 +4544,7 @@ export function ProfileSettingsModal({
                         style={{ color: 'var(--text-strong)' }}
                       >
                         <Download className="w-3.5 h-3.5" />
-                        Export
+                        <Trans>Export</Trans>
                       </Button>
                       <Button
                         type="button"
@@ -4541,7 +4554,7 @@ export function ProfileSettingsModal({
                         style={{ color: !hasPrinters ? 'var(--text-muted)' : 'var(--danger)' }}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Remove
+                        <Trans>Remove</Trans>
                       </Button>
                     </>
                   )}
@@ -4696,7 +4709,7 @@ export function ProfileSettingsModal({
                 <div>
                   <h3 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--text-strong)' }}>
                     <FlaskConical className="w-4 h-4" />
-                    Material Settings
+                    <Trans>Material Settings</Trans>
                   </h3>
                   <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
                     {shouldUseRemoteOnDeviceMaterials
@@ -4705,7 +4718,7 @@ export function ProfileSettingsModal({
                         ? <>Printer not connected. Reconnect the selected machine in Fleet Management, then refresh on-device materials.</>
                         : shouldShowRemoteMaterialConnectInfo
                           ? <>Connect to a machine to view on-device material profiles.</>
-                          : <>Profiles below are bound to <span style={{ color: 'var(--text-strong)' }}>{selectedPrinter.name}</span> and follow the selected printer hardware.</>}
+                          : <Trans>Profiles below are bound to {selectedPrinter.name} and follow the selected printer hardware.</Trans>}
                   </p>
                   {selectedMaterialUpdate && (
                     <p className="text-xs mt-1" style={{ color: 'var(--accent-secondary)' }}>
@@ -4752,7 +4765,7 @@ export function ProfileSettingsModal({
                           style={{ color: 'var(--text-strong)' }}
                         >
                           <Edit3 className="w-3.5 h-3.5" />
-                          Edit
+                          <Trans>Edit</Trans>
                         </Button>
                       )}
                       <Button
@@ -4781,7 +4794,7 @@ export function ProfileSettingsModal({
                         }}
                       >
                         <FlaskConical className="w-3.5 h-3.5" />
-                        Library
+                        <Trans>Library</Trans>
                       </Button>
                       <Button
                         type="button"
@@ -4790,7 +4803,7 @@ export function ProfileSettingsModal({
                         style={accentSecondaryActionStyle93}
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        New
+                        <Trans>New</Trans>
                       </Button>
                     </>
                   )}
@@ -4955,7 +4968,7 @@ export function ProfileSettingsModal({
               <div className="rounded-md border overflow-hidden flex flex-col flex-1 min-h-0" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
                 <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.25fr)] flex-1 min-h-0 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                   <div className="border-r min-h-0 flex flex-col" style={{ borderColor: 'var(--border-subtle)' }}>
-                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Manufacturer</div>
+                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}><Trans>Manufacturer</Trans></div>
                     <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1.5 space-y-1">
                       {availableManufacturers.map((manufacturer) => {
                         const active = selectedManufacturerValue === manufacturer;
@@ -4989,11 +5002,11 @@ export function ProfileSettingsModal({
                   </div>
 
                   <div className="border-r min-h-0 flex flex-col" style={{ borderColor: 'var(--border-subtle)' }}>
-                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Material Type</div>
+                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}><Trans>Material Type</Trans></div>
                     <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar p-1.5 space-y-1">
                       {availableResinTypes.map((resinType) => {
                         const active = selectedResinFamilyValue === resinType;
-                        const resinLabel = RESIN_FAMILY_OPTIONS.find((option) => option.value === resinType)?.label ?? resinType;
+                        const resinLabel = localizedResinFamilyLabel(resinType);
                         return (
                           <button
                             key={resinType}
@@ -5023,7 +5036,7 @@ export function ProfileSettingsModal({
                   </div>
 
                   <div className="min-w-0 min-h-0 flex flex-col">
-                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>Profile</div>
+                    <div className="px-2.5 py-2 text-sm font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}><Trans>Material Profile</Trans></div>
                     <div className="flex-1 min-h-0 min-w-0 overflow-y-auto custom-scrollbar p-1.5 space-y-1">
                       {filteredMaterialProfiles.map((material) => {
                         const active = selectedMaterial?.id === material.id;
@@ -5134,7 +5147,7 @@ export function ProfileSettingsModal({
                     style={{ color: 'var(--text-strong)' }}
                   >
                     <Edit3 className="w-3.5 h-3.5" />
-                    Edit
+                    <Trans>Edit</Trans>
                   </Button>
                   <Button
                     type="button"
@@ -5142,10 +5155,10 @@ export function ProfileSettingsModal({
                     disabled={!selectedMaterial}
                     variant="secondary" size="auto" className="!h-8 !px-3 !py-0 text-sm inline-flex items-center justify-center gap-1 rounded-md disabled:opacity-45"
                     style={{ color: 'var(--text-strong)' }}
-                    title="Duplicate this material profile as a new editable copy"
+                    title={_(msg`Duplicate this material profile as a new editable copy`)}
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    Duplicate
+                    <Trans>Duplicate</Trans>
                   </Button>
                   <Button
                     type="button"
@@ -5155,7 +5168,7 @@ export function ProfileSettingsModal({
                     style={{ color: 'var(--text-strong)' }}
                   >
                     <Upload className="w-3.5 h-3.5" />
-                    Import
+                    <Trans>Import</Trans>
                   </Button>
                   <Button
                     type="button"
@@ -5165,7 +5178,7 @@ export function ProfileSettingsModal({
                     style={{ color: 'var(--text-strong)' }}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    Export
+                    <Trans>Export</Trans>
                   </Button>
                   {selectedMaterial && !isSelectedMaterialOfficial && (
                     <Button
@@ -5173,11 +5186,13 @@ export function ProfileSettingsModal({
                       onClick={handleToggleMaterialLock}
                       variant="secondary" size="auto" className="!h-8 !px-3 !py-0 text-sm inline-flex items-center justify-center gap-1 rounded-md"
                       style={{ color: 'var(--text-strong)' }}
-                      title={selectedMaterial.locked === true ? 'Unlock this material profile' : 'Lock this material profile to prevent accidental edits'}
+                      title={selectedMaterial.locked === true
+                        ? _(msg`Unlock this material profile`)
+                        : _(msg`Lock this material profile to prevent accidental edits`)}
                     >
                       {selectedMaterial.locked === true
-                        ? <><Unlock className="w-3.5 h-3.5" /> Unlock</>
-                        : <><Lock className="w-3.5 h-3.5" /> Lock</>}
+                        ? <><Unlock className="w-3.5 h-3.5" /> <Trans>Unlock</Trans></>
+                        : <><Lock className="w-3.5 h-3.5" /> <Trans>Lock</Trans></>}
                     </Button>
                   )}
                   <Tooltip
@@ -5194,7 +5209,7 @@ export function ProfileSettingsModal({
                       style={{ color: !selectedMaterial || printerMaterials.length <= 1 || selectedMaterialIsShared ? 'var(--text-muted)' : 'var(--danger)' }}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      Delete
+                      <Trans>Delete</Trans>
                     </Button>
                   </Tooltip>
                 </div>
@@ -5507,8 +5522,8 @@ export function ProfileSettingsModal({
                 <div>
                   <h3 className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
                     {usePluginLocalSettingsAsReplacement && replacementMaterialModalLabel
-                      ? `Edit ${replacementMaterialModalLabel} Material Profile`
-                      : 'Material Profile Settings'}
+                      ? <Trans>Edit {replacementMaterialModalLabel} Material Profile</Trans>
+                      : <Trans>Material Profile Settings</Trans>}
                   </h3>
                   <p className="ui-meta">{selectedMaterial.name} • {selectedMaterial.brand}</p>
                 </div>
@@ -5517,7 +5532,7 @@ export function ProfileSettingsModal({
                   size="sm"
                   type="button"
                   onClick={() => setIsMaterialEditorOpen(false)}
-                  aria-label="Close material editor"
+                  aria-label={_(msg`Close material editor`)}
                 >
                   <X className="w-4 h-4" />
                 </IconButton>
@@ -5587,7 +5602,7 @@ export function ProfileSettingsModal({
                     style={{ color: !selectedMaterial || printerMaterials.length <= 1 || selectedMaterialIsShared ? 'var(--text-muted)' : 'var(--danger)' }}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                    Delete Material
+                    <Trans>Delete Material</Trans>
                   </Button>
                 </Tooltip>
                 <div className="flex items-center gap-2">
@@ -5596,7 +5611,7 @@ export function ProfileSettingsModal({
                     onClick={() => setIsMaterialEditorOpen(false)}
                     variant="secondary" size="auto" className="!h-8 !px-3 !py-0 text-xs rounded-full"
                   >
-                    Cancel
+                    <Trans>Cancel</Trans>
                   </Button>
                   <Button
                     type="button"
@@ -5605,7 +5620,7 @@ export function ProfileSettingsModal({
                     style={accentSecondaryActionStyle92}
                   >
                     <Check className="w-3.5 h-3.5" />
-                    Save Material
+                    <Trans>Save Material</Trans>
                   </Button>
                 </div>
               </div>
@@ -5621,16 +5636,16 @@ export function ProfileSettingsModal({
               <div className="flex items-center justify-between px-4 py-3 border-b" style={{ borderColor: 'var(--border-subtle)' }}>
                 <div>
                   <h3 className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
-                    Printer Profile Settings
+                    <Trans>Printer Profile Settings</Trans>
                   </h3>
-                  <p className="ui-meta">{selectedPrinter.name} • {selectedPrinter.manufacturer || 'Generic'}</p>
+                  <p className="ui-meta">{selectedPrinter.name} • {selectedPrinter.manufacturer || _(msg`Generic`)}</p>
                 </div>
                 <IconButton
                   variant="surface"
                   size="sm"
                   type="button"
                   onClick={() => setIsEditingPrinter(false)}
-                  aria-label="Close printer editor"
+                  aria-label={_(msg`Close printer editor`)}
                 >
                   <X className="w-4 h-4" />
                 </IconButton>
@@ -5642,10 +5657,10 @@ export function ProfileSettingsModal({
                     <div className="flex-1 min-w-[240px]">
                       <div className="text-sm font-semibold inline-flex items-center gap-1.5" style={{ color: 'var(--text-strong)' }}>
                         <AlertTriangle className="w-4 h-4 shrink-0" style={{ color: '#d97706' }} />
-                        Official Profile — Edits Limited
+                        <Trans>Official Profile — Edits Limited</Trans>
                       </div>
                       <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                        Only some fields are editable here; everything else unlocks with a custom copy. Custom copies may increase the risk of print failure or injury.
+                        <Trans>Only some fields are editable here; everything else unlocks with a custom copy. Custom copies may increase the risk of print failure or injury.</Trans>
                       </p>
                     </div>
                     <Button
@@ -5657,31 +5672,31 @@ export function ProfileSettingsModal({
                       style={accentSecondaryActionStyle92}
                     >
                       <Plus className="w-3.5 h-3.5" />
-                      Create Custom Copy
+                      <Trans>Create Custom Copy</Trans>
                     </Button>
                   </div>
                 )}
 
                 <div className="rounded-md border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Identity</div>
+                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Identity</Trans></div>
                   <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_220px] gap-3 md:items-stretch">
                     <div className="space-y-3">
                       <LabeledInput
-                        label="Printer Name"
+                        label={_(msg`Printer Name`)}
                         value={selectedPrinter.name}
                         disabled={isSelectedPrinterOfficial}
                         onChange={(value) => updatePrinterProfile(selectedPrinter.id, { name: value })}
                       />
 
                       <LabeledInput
-                        label="Manufacturer"
+                        label={_(msg`Manufacturer`)}
                         value={selectedPrinter.manufacturer ?? ''}
                         disabled={isSelectedPrinterOfficial}
                         onChange={(value) => updatePrinterProfile(selectedPrinter.id, { manufacturer: value })}
                       />
 
                       <LabeledInput
-                        label="User Notes"
+                        label={_(msg`User Notes`)}
                         value={selectedPrinter.notes ?? ''}
                         onChange={(value) => updatePrinterProfile(selectedPrinter.id, { notes: value })}
                       />
@@ -5692,7 +5707,7 @@ export function ProfileSettingsModal({
                     <div
                       role={selectedPrinter.imageDataUrl ? undefined : 'button'}
                       tabIndex={selectedPrinter.imageDataUrl || isSelectedPrinterOfficial ? undefined : 0}
-                      aria-label={selectedPrinter.imageDataUrl ? undefined : 'Upload profile image'}
+                      aria-label={selectedPrinter.imageDataUrl ? undefined : _(msg`Upload profile image`)}
                       onClick={() => {
                         if (selectedPrinter.imageDataUrl || isSelectedPrinterOfficial) return;
                         triggerImageUpload(selectedPrinter.id);
@@ -5711,7 +5726,7 @@ export function ProfileSettingsModal({
                       ) : (
                         <div className="text-xs text-center px-3" style={{ color: 'var(--text-muted)' }}>
                           <ImagePlus className="w-6 h-6 mx-auto mb-1" />
-                          {isSelectedPrinterOfficial ? 'No preview image' : 'Click to add a profile image'}
+                          {isSelectedPrinterOfficial ? <Trans>No preview image</Trans> : <Trans>Click to add a profile image</Trans>}
                         </div>
                       )}
 
@@ -5722,7 +5737,7 @@ export function ProfileSettingsModal({
                           variant="surface"
                           size="sm"
                           type="button"
-                          aria-label="Clear profile image"
+                          aria-label={_(msg`Clear profile image`)}
                           className="absolute top-1.5 right-1.5 z-10"
                           onClick={(event) => {
                             event.stopPropagation();
@@ -5737,7 +5752,7 @@ export function ProfileSettingsModal({
                 </div>
 
                 <div className="rounded-md border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Build Volume</div>
+                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Build Volume</Trans></div>
                   <div
                     className="mb-3 rounded-md border p-2.5 flex flex-wrap items-center justify-between gap-2"
                     style={{
@@ -5747,10 +5762,10 @@ export function ProfileSettingsModal({
                   >
                     <div>
                       <div className="text-sm font-semibold" style={{ color: 'var(--text-strong)' }}>
-                        Auto-Calculate Width/Depth
+                        <Trans>Auto-Calculate Width/Depth</Trans>
                       </div>
                       <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                        Uses Resolution × Pixel Size. Non-destructive: switching back restores previous manual width/depth.
+                        <Trans>Uses Resolution × Pixel Size. Non-destructive: switching back restores previous manual width/depth.</Trans>
                       </div>
                     </div>
                     <Button
@@ -5764,13 +5779,13 @@ export function ProfileSettingsModal({
                         ? accentSecondaryActionStyle92
                         : { color: 'var(--text-strong)' }}
                     >
-                      {selectedBuildDimensionMode === 'auto' ? 'Auto' : 'Manual'}
+                      {selectedBuildDimensionMode === 'auto' ? <Trans>Auto</Trans> : <Trans>Manual</Trans>}
                     </Button>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     <LabeledNumberInput
-                      label="Build Width (mm)"
+                      label={_(msg`Build Width (mm)`)}
                       disabled={selectedBuildDimensionMode === 'auto' || isSelectedPrinterOfficial}
                       value={selectedPrinter.buildVolumeMm.width}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5781,7 +5796,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Build Depth (mm)"
+                      label={_(msg`Build Depth (mm)`)}
                       disabled={selectedBuildDimensionMode === 'auto' || isSelectedPrinterOfficial}
                       value={selectedPrinter.buildVolumeMm.depth}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5792,7 +5807,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Build Height (mm)"
+                      label={_(msg`Build Height (mm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.buildVolumeMm.height}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5806,7 +5821,7 @@ export function ProfileSettingsModal({
 
                   <div className="mt-2.5 grid grid-cols-2 md:grid-cols-4 gap-2.5">
                     <LabeledNumberInput
-                      label="Front Margin (mm)"
+                      label={_(msg`Front Margin (mm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinterSafetyMargins.front}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5817,7 +5832,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Back Margin (mm)"
+                      label={_(msg`Back Margin (mm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinterSafetyMargins.back}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5828,7 +5843,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Left Margin (mm)"
+                      label={_(msg`Left Margin (mm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinterSafetyMargins.left}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5839,7 +5854,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Right Margin (mm)"
+                      label={_(msg`Right Margin (mm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinterSafetyMargins.right}
                       onChange={(value) => updatePrinterProfile(selectedPrinter.id, {
@@ -5853,10 +5868,10 @@ export function ProfileSettingsModal({
                 </div>
 
                 <div className="rounded-md border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Display</div>
+                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Display</Trans></div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     <LabeledNumberInput
-                      label="Resolution X (px)"
+                      label={_(msg`Resolution X (px)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.display.resolutionX}
                       onChange={(value) => handlePrinterDisplayChange({
@@ -5864,7 +5879,7 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Resolution Y (px)"
+                      label={_(msg`Resolution Y (px)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.display.resolutionY}
                       onChange={(value) => handlePrinterDisplayChange({
@@ -5872,27 +5887,27 @@ export function ProfileSettingsModal({
                       })}
                     />
                     <LabeledNumberInput
-                      label="Bit Depth"
+                      label={_(msg`Bit Depth`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.bitDepth?.bits ?? 8}
                       onChange={handlePrinterBitDepthChange}
                     />
 
                     <LabeledNumberInput
-                      label="Pixel Size X (μm)"
+                      label={_(msg`Pixel Size X (μm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.pixelSize?.x ?? 1}
                       onChange={(value) => handlePrinterPixelSizeChange('x', value)}
                     />
                     <LabeledNumberInput
-                      label="Pixel Size Y (μm)"
+                      label={_(msg`Pixel Size Y (μm)`)}
                       disabled={isSelectedPrinterOfficial}
                       value={selectedPrinter.pixelSize?.y ?? 1}
                       onChange={(value) => handlePrinterPixelSizeChange('y', value)}
                     />
 
                     <LabeledToggleInput
-                      label="Anti-Aliasing"
+                      label={_(msg`Anti-Aliasing`)}
                       disabled={isSelectedPrinterOfficial}
                       checked={selectedPrinter.antiAliasing === true}
                       onChange={(checked) => updatePrinterProfile(selectedPrinter.id, { antiAliasing: checked })}
@@ -5901,10 +5916,10 @@ export function ProfileSettingsModal({
                 </div>
 
                 <div className="rounded-md border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Output</div>
+                  <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Output</Trans></div>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
                     <LabeledSelectInput
-                      label="Output Format"
+                      label={_(msg`Output Format`)}
                       value={selectedPrinter.display.outputFormat}
                       options={getAvailableOutputFormatOptions()}
                       defaultValue={officialFieldDefaults?.outputFormat}
@@ -5913,7 +5928,7 @@ export function ProfileSettingsModal({
                     />
 
                     <LabeledSelectInput
-                      label="Network Support"
+                      label={_(msg`Network Support`)}
                       value={selectedPrinter.networkSupport ?? ''}
                       options={selectedPrinterNetworkModeOptions}
                       defaultValue={officialFieldDefaults?.networkSupport}
@@ -5930,7 +5945,7 @@ export function ProfileSettingsModal({
                     />
 
                     <LabeledToggleInput
-                      label="Webcam Support"
+                      label={_(msg`Webcam Support`)}
                       checked={selectedPrinter.hasCamera !== false}
                       highlight={officialFieldsModified?.hasCamera === true}
                       onChange={(checked) => updatePrinterProfile(selectedPrinter.id, { hasCamera: checked })}
@@ -5938,7 +5953,7 @@ export function ProfileSettingsModal({
 
                     {selectedPrinter.hasCamera !== false && (
                       <LabeledSelectInput
-                        label="Webcam Rotation"
+                        label={_(msg`Webcam Rotation`)}
                         value={String(selectedPrinter.display.webcamRotationDeg ?? 0)}
                         options={WEBCAM_ROTATION_OPTIONS}
                         defaultValue={officialFieldDefaults ? String(officialFieldDefaults.webcamRotationDeg) : undefined}
@@ -5955,7 +5970,7 @@ export function ProfileSettingsModal({
 
                     {selectedFormatVersionOptions.length > 0 && (
                       <SelectDropdown
-                        label="Format Version"
+                        label={_(msg`Format Version`)}
                         value={selectedResolvedFormatVersion ?? selectedFormatVersionOptions[0].value}
                         options={officialFieldDefaults
                           ? selectedFormatVersionOptions.map((option) => (
@@ -5971,7 +5986,7 @@ export function ProfileSettingsModal({
 
                     {selectedSettingsModeOptions.length > 0 && (
                       <SelectDropdown
-                        label="Settings Mode"
+                        label={_(msg`Settings Mode`)}
                         value={selectedResolvedSettingsMode ?? selectedSettingsModeOptions[0].value}
                         options={officialFieldDefaults
                           ? selectedSettingsModeOptions.map((option) => (
@@ -5986,14 +6001,14 @@ export function ProfileSettingsModal({
                     )}
 
                     <LabeledToggleInput
-                      label="Mirror X"
+                      label={_(msg`Mirror X`)}
                       disabled={isSelectedPrinterOfficial}
                       checked={selectedPrinter.display.mirrorX === true}
                       onChange={(checked) => handlePrinterDisplayChange({ mirrorX: checked })}
                     />
 
                     <LabeledToggleInput
-                      label="Mirror Y"
+                      label={_(msg`Mirror Y`)}
                       disabled={isSelectedPrinterOfficial}
                       checked={selectedPrinter.display.mirrorY === true}
                       onChange={(checked) => handlePrinterDisplayChange({ mirrorY: checked })}
@@ -6004,11 +6019,11 @@ export function ProfileSettingsModal({
                     {supportsMultiTankFormat && (
                       <>
                         <LabeledSelectInput
-                          label="Material Mode"
+                          label={_(msg`Material Mode`)}
                           value={selectedPrinter.materialMode ?? 'single'}
                           options={[
-                            { value: 'single', label: 'Single Material' },
-                            { value: 'multiTank', label: 'Multi-Tank' },
+                            { value: 'single', label: _(msg`Single Material`) },
+                            { value: 'multiTank', label: _(msg`Multi-Tank`) },
                           ]}
                           defaultValue={officialFieldDefaults?.materialMode}
                           highlight={officialFieldsModified?.materialMode === true}
@@ -6023,7 +6038,7 @@ export function ProfileSettingsModal({
 
                         {selectedPrinter.materialMode === 'multiTank' && (
                           <LabeledNumberInput
-                            label="Amount of Tanks"
+                            label={_(msg`Amount of Tanks`)}
                             value={selectedPrinter.tankCount ?? 2}
                             step={1}
                             precision={0}
@@ -6042,7 +6057,7 @@ export function ProfileSettingsModal({
 
               <div className="px-3 py-3 border-t flex items-center justify-between gap-2 shrink-0" style={{ borderColor: 'var(--border-subtle)' }}>
                 <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Changes are applied immediately.
+                  <Trans>Changes are applied immediately.</Trans>
                 </span>
                 <Button
                   type="button"
@@ -6051,7 +6066,7 @@ export function ProfileSettingsModal({
                   style={accentSecondaryActionStyle92}
                 >
                   <Check className="w-3.5 h-3.5" />
-                  Done
+                  <Trans>Done</Trans>
                 </Button>
               </div>
             </div>
@@ -6213,7 +6228,7 @@ export function ProfileSettingsModal({
                       const selectionKey = templateId || `${preset.brand ?? 'Default'}::${preset.name}`;
                       const isAlreadyAdded = templateId.length > 0 && addedOfficialMaterialTemplateIds.has(templateId);
                       const isSelected = !isAlreadyAdded && selectedLibraryMaterialKeys.has(selectionKey);
-                      const resinFamilyLabel = RESIN_FAMILY_OPTIONS.find((option) => option.value === preset.resinFamily)?.label ?? preset.resinFamily;
+                      const resinFamilyLabel = localizedResinFamilyLabel(preset.resinFamily);
                       const familyColor = RESIN_FAMILY_COLOR[preset.resinFamily] ?? '#94a3b8';
 
                       const handleToggle = () => {

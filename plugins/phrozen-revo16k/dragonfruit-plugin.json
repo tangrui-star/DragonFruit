@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "id": "phrozen-revo16k-profile",
+  "name": "Phrozen Sonic Mighty Revo 16K",
+  "version": "0.1.0",
+  "description": "Phrozen Sonic Mighty Revo 16K 的实验性配置；首次打印前请使用校准件验证。",
+  "author": "Local DragonFruit fork",
+  "printerPresets": [
+    {
+      "presetId": "phrozen-sonic-mighty-revo-16k-ctb",
+      "profileVersion": 1,
+      "manufacturer": "Phrozen",
+      "family": "Sonic Mighty Revo",
+      "name": "Sonic Mighty Revo 16K（实验配置）",
+      "antiAliasing": true,
+      "hasCamera": false,
+      "buildVolumeMm": {
+        "width": null,
+        "depth": null,
+        "height": 235
+      },
+      "pixelSize": {
+        "x": 14,
+        "y": 19
+      },
+      "display": {
+        "resolutionX": 15120,
+        "resolutionY": 6230,
+        "outputFormat": ".ctb",
+        "formatVersion": "v5enc",
+        "settingsMode": "simple",
+        "mirrorX": false,
+        "mirrorY": true
+      }
+    }
+  ],
+  "materialTemplates": []
+}

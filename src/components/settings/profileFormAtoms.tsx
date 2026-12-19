@@ -8,6 +8,8 @@ import { SelectDropdown } from '@/components/ui/SelectDropdown';
 import { MouseTooltip } from '@/components/ui/MouseTooltip';
 import { Tooltip } from '@/components/ui/Tooltip';
 import { StructuredDialogModal } from '@/components/ui/StructuredDialogModal';
+import { msg } from '@lingui/core/macro';
+import { useLingui } from '@lingui/react';
 import { Trans } from '@lingui/react/macro';
 import {
     DEFAULT_CUSTOM_CURVE,
@@ -757,6 +759,7 @@ export const MATERIAL_COLOR_PRESETS: Array<{ value: string; label: string }> = [
 const CUSTOM_MATERIAL_COLOR = 'custom';
 
 export function LabeledMaterialColorSelect({ value, onChange }: { value?: string; onChange: (color: string) => void }) {
+    const { _ } = useLingui();
     const preset = MATERIAL_COLOR_PRESETS.find((entry) => entry.value === value);
     // "Custom" is a mode, not a colour: picking it while a named swatch is current must
     // open the picker on that colour, which the hex alone cannot express.
@@ -778,14 +781,14 @@ export function LabeledMaterialColorSelect({ value, onChange }: { value?: string
     // and what left this control a different height from its neighbours.
     return (
         <div className="space-y-1 block">
-            <span className="ui-label font-medium inline-flex items-center gap-1.5">Color</span>
+            <span className="ui-label font-medium inline-flex items-center gap-1.5"><Trans>Color</Trans></span>
             <div className="flex items-center gap-2">
                 <SelectDropdown
                     className="min-w-0 flex-1"
                     selectedTextAlign="center"
                     value={selected}
                     options={[
-                        { value: '', label: 'None' },
+                        { value: '', label: _(msg`None`) },
                         ...MATERIAL_COLOR_PRESETS.map((entry) => ({
                             value: entry.value,
                             label: entry.label,
@@ -801,7 +804,7 @@ export function LabeledMaterialColorSelect({ value, onChange }: { value?: string
                         })),
                         {
                             value: CUSTOM_MATERIAL_COLOR,
-                            label: 'Custom Color',
+                            label: _(msg`Custom Color`),
                             tone: 'accent',
                         },
                     ]}
@@ -823,7 +826,7 @@ export function LabeledMaterialColorSelect({ value, onChange }: { value?: string
                         // A touch shorter than the 36px field: a filled swatch reads as
                         // larger than an outline at the same height.
                         className="h-[30px] w-9 self-center"
-                        ariaLabel="Custom material color"
+                        ariaLabel={_(msg`Custom material color`)}
                     />
                 )}
             </div>
@@ -850,6 +853,16 @@ export function MaterialProfileIdentitySection({
     shareablePrinterIds,
     ownerPrinterId,
 }: MaterialProfileIdentitySectionProps) {
+    const { _ } = useLingui();
+    const localizedResinFamilyOptions = RESIN_FAMILY_OPTIONS.map((option) => ({
+        ...option,
+        label: option.value === 'standard' ? _(msg`Standard resin`)
+            : option.value === 'abs-like' ? _(msg`ABS-like`)
+                : option.value === 'tough' ? _(msg`Tough`)
+                    : option.value === 'flexible' ? _(msg`Flexible`)
+                        : option.value === 'engineering' ? _(msg`Engineering`)
+                            : _(msg`Other`),
+    }));
     const [compatibleMachinesOpen, setCompatibleMachinesOpen] = React.useState(false);
     const compatibleIds = draft.compatiblePrinterProfileIds ?? [];
     const orderedPrinterProfiles = React.useMemo(() => (
@@ -863,15 +876,15 @@ export function MaterialProfileIdentitySection({
     const canShare = Boolean(ownerPrinterId) && orderedPrinterProfiles.length > 0;
     return (
         <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-            <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Material Profile</div>
+            <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Material Profile</Trans></div>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
                 <LabeledInput
-                    label="Manufacturer"
+                    label={_(msg`Manufacturer`)}
                     value={draft.brand}
                     onChange={(value) => onChange((prev) => ({ ...prev, brand: value }))}
                 />
                 <LabeledInput
-                    label="Name"
+                    label={_(msg`Name`)}
                     value={draft.name}
                     onChange={(value) => onChange((prev) => ({ ...prev, name: value }))}
                 />
@@ -909,24 +922,24 @@ export function MaterialProfileIdentitySection({
 
             <div className="mt-2 grid grid-cols-2 gap-2">
                 <LabeledResinFamilySelect
-                    label="Resin Family"
+                    label={_(msg`Resin Family`)}
                     value={draft.resinFamily}
-                    options={RESIN_FAMILY_OPTIONS}
+                    options={localizedResinFamilyOptions}
                     onChange={(value) => onChange((prev) => ({ ...prev, resinFamily: value }))}
                 />
                 <LabeledCurrencySelect
-                    label="Currency"
+                    label={_(msg`Currency`)}
                     value={draft.currencyCode || 'USD'}
                     options={CURRENCY_OPTIONS}
                     onChange={(value) => onChange((prev) => ({ ...prev, currencyCode: value }))}
                 />
                 <LabeledNumberInput
-                    label="Bottle Price"
+                    label={_(msg`Bottle Price`)}
                     value={draft.bottlePrice}
                     onChange={(value) => onChange((prev) => ({ ...prev, bottlePrice: value }))}
                 />
                 <LabeledNumberInput
-                    label="Bottle Capacity (ml)"
+                    label={_(msg`Bottle Capacity (ml)`)}
                     value={draft.bottleCapacityMl}
                     onChange={(value) => onChange((prev) => ({ ...prev, bottleCapacityMl: value }))}
                 />
@@ -1005,6 +1018,7 @@ type MaterialProfileFormSectionsProps = {
 };
 
 export function MaterialProfileFormSections({ draft, onChange, printerProfiles, shareablePrinterIds, ownerPrinterId }: MaterialProfileFormSectionsProps) {
+    const { _ } = useLingui();
     return (
         <>
             <MaterialProfileIdentitySection
@@ -1016,40 +1030,40 @@ export function MaterialProfileFormSections({ draft, onChange, printerProfiles, 
             />
 
             <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
-                <div className="ui-meta font-semibold uppercase tracking-wide mb-2">Print Settings</div>
+                <div className="ui-meta font-semibold uppercase tracking-wide mb-2"><Trans>Print Settings</Trans></div>
                 <div className="grid grid-cols-2 gap-2">
                     <LabeledNumberInput
-                        label="Layer height (mm)"
+                        label={_(msg`Layer height (mm)`)}
                         value={draft.layerHeightMm}
                         onChange={(value) => onChange((prev) => ({ ...prev, layerHeightMm: value }))}
                     />
                     <LabeledNumberInput
-                        label="Normal exposure (s)"
+                        label={_(msg`Normal exposure (s)`)}
                         value={draft.normalExposureSec}
                         onChange={(value) => onChange((prev) => ({ ...prev, normalExposureSec: value }))}
                     />
                     <LabeledNumberInput
-                        label="Bottom exposure (s)"
+                        label={_(msg`Bottom exposure (s)`)}
                         value={draft.bottomExposureSec}
                         onChange={(value) => onChange((prev) => ({ ...prev, bottomExposureSec: value }))}
                     />
                     <LabeledNumberInput
-                        label="Bottom layers"
+                        label={_(msg`Bottom layers`)}
                         value={draft.bottomLayerCount}
                         onChange={(value) => onChange((prev) => ({ ...prev, bottomLayerCount: value }))}
                     />
                     <LabeledNumberInput
-                        label="Lift distance (mm)"
+                        label={_(msg`Lift distance (mm)`)}
                         value={draft.liftDistanceMm}
                         onChange={(value) => onChange((prev) => ({ ...prev, liftDistanceMm: value }))}
                     />
                     <LabeledNumberInput
-                        label="Lift speed (mm/min)"
+                        label={_(msg`Lift speed (mm/min)`)}
                         value={draft.liftSpeedMmMin}
                         onChange={(value) => onChange((prev) => ({ ...prev, liftSpeedMmMin: value }))}
                     />
                     <LabeledNumberInput
-                        label="Retract speed (mm/min)"
+                        label={_(msg`Retract speed (mm/min)`)}
                         value={draft.retractSpeedMmMin}
                         onChange={(value) => onChange((prev) => ({ ...prev, retractSpeedMmMin: value }))}
                     />
@@ -1058,11 +1072,11 @@ export function MaterialProfileFormSections({ draft, onChange, printerProfiles, 
 
             <div className="rounded-xl border p-3" style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}>
                 <div className="ui-meta font-semibold uppercase tracking-wide mb-2">
-                    Scale Compensation (% shrinkage)
+                    <Trans>Scale Compensation (% shrinkage)</Trans>
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                     <LabeledNumberInput
-                        label="Scale X (%)"
+                        label={_(msg`Scale X (%)`)}
                         value={draft.scaleCompensationPct.x}
                         onChange={(value) => onChange((prev) => ({
                             ...prev,
@@ -1073,7 +1087,7 @@ export function MaterialProfileFormSections({ draft, onChange, printerProfiles, 
                         }))}
                     />
                     <LabeledNumberInput
-                        label="Scale Y (%)"
+                        label={_(msg`Scale Y (%)`)}
                         value={draft.scaleCompensationPct.y}
                         onChange={(value) => onChange((prev) => ({
                             ...prev,
@@ -1084,7 +1098,7 @@ export function MaterialProfileFormSections({ draft, onChange, printerProfiles, 
                         }))}
                     />
                     <LabeledNumberInput
-                        label="Scale Z (%)"
+                        label={_(msg`Scale Z (%)`)}
                         value={draft.scaleCompensationPct.z}
                         onChange={(value) => onChange((prev) => ({
                             ...prev,
@@ -1362,6 +1376,7 @@ function useSupportHaloExperimentEnabled(): boolean {
 }
 
 export function MaterialAntiAliasingSection({ draft, onChange, lockActivationToggles = false, printerDitherBitDepth = null, printerPanelBitDepth = null, isMultiTankPrinter = false }: MaterialAntiAliasingSectionProps) {
+    const { _ } = useLingui();
     const supportHaloExperimentEnabled = useSupportHaloExperimentEnabled();
     const settings = {
         ...DEFAULT_MATERIAL_ANTI_ALIASING_SETTINGS,
@@ -1455,8 +1470,8 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
     return (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             <AaCard
-                title="Anti-Aliasing Settings"
-                description="Custom settings can be saved on the material without forcing the slicer to use them. Override AA Settings applies those saved settings instead of Auto AA."
+                title={_(msg`Anti-Aliasing Settings`)}
+                description={_(msg`Custom settings can be saved on the material without forcing the slicer to use them. Override AA Settings applies those saved settings instead of Auto AA.`)}
             >
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     <button
@@ -1491,7 +1506,7 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
                             opacity: lockActivationToggles ? 0.72 : 1,
                         }}
                     >
-                        <span className="font-medium">Custom Settings</span>
+                        <span className="font-medium"><Trans>Custom Settings</Trans></span>
                         <span
                             className="inline-flex h-5 w-9 rounded-full p-0.5 transition-colors"
                             style={{ background: lockActivationToggles ? 'var(--surface-3)' : customSettingsEnabled ? 'var(--accent-secondary)' : 'var(--surface-2)' }}
@@ -1529,7 +1544,7 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
                             opacity: lockActivationToggles ? 0.72 : 1,
                         }}
                     >
-                        <span className="font-medium">Override Auto</span>
+                        <span className="font-medium"><Trans>Override Auto</Trans></span>
                         <span
                             className="inline-flex h-5 w-9 rounded-full p-0.5 transition-colors"
                             style={{ background: lockActivationToggles ? 'var(--surface-3)' : overrideEnabled ? 'var(--accent-secondary)' : 'var(--surface-2)' }}
@@ -1545,19 +1560,19 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
 
             <AaCard
                 disabled={!customSettingsEnabled}
-                title="Anti-Aliasing Type"
-                description="Off disables grayscale AA. 2D Blur smooths XY edges. 3D AA adds Z perturbation sampling through the layer height for smoother vertical transitions."
+                title={_(msg`Anti-Aliasing Type`)}
+                description={_(msg`Off disables grayscale AA. 2D Blur smooths XY edges. 3D AA adds Z perturbation sampling through the layer height for smoother vertical transitions.`)}
             >
                 <AaSelectDropdown
                     label=""
                     value={settings.mode}
                     disabled={!customSettingsEnabled}
-                    helpText="Off keeps exported pixels binary. 2D Blur applies XY grayscale edge smoothing. 3D AA samples through Z for smoother vertical transitions."
+                    helpText={_(msg`Off keeps exported pixels binary. 2D Blur applies XY grayscale edge smoothing. 3D AA samples through Z for smoother vertical transitions.`)}
                     onChange={(value) => updateAaSettings({ mode: value as MaterialAntiAliasingSettings['mode'] })}
                     options={[
-                        { value: 'Off', label: 'Off' },
-                        { value: 'Blur', label: '2D Blur' },
-                        { value: '3DAA', label: '3D AA' },
+                        { value: 'Off', label: _(msg`Off`) },
+                        { value: 'Blur', label: _(msg`2D Blur`) },
+                        { value: '3DAA', label: _(msg`3D AA`) },
                     ]}
                 />
             </AaCard>
@@ -1567,7 +1582,7 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
                     className="md:col-span-2 rounded-xl border px-3 py-2 text-xs"
                     style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)', color: 'var(--text-muted)' }}
                 >
-                    Auto AA is active for this material. Enable Custom Settings to store material-specific AA tuning without applying it yet.
+                    <Trans>Auto AA is active for this material. Enable Custom Settings to store material-specific AA tuning without applying it yet.</Trans>
                 </div>
             )}
             {customSettingsEnabled && !overrideEnabled && (
@@ -1895,29 +1910,29 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
             )}
             <AaCard
                 className="md:col-span-2"
-                title="Support Adjustments"
-                description="Controls support AA, penetration offsets, and 3DAA sliced contact size."
+                title={_(msg`Support Adjustments`)}
+                description={_(msg`Controls support AA, penetration offsets, and 3DAA sliced contact size.`)}
             >
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-2 items-end">
                     <LabeledToggleInput
-                        label="Apply AA to Support Geometry"
-                        helpText="Disabled keeps supports crisp and binary. Enabled allows anti-aliased support edges too."
+                        label={_(msg`Apply AA to Support Geometry`)}
+                        helpText={_(msg`Disabled keeps supports crisp and binary. Enabled allows anti-aliased support edges too.`)}
                         checked={settings.aaOnSupports}
                         onChange={(value) => updateAaSettings({ aaOnSupports: value })}
                     />
                     <LabeledNumberInput
-                        label="3DAA tip shrink (%)"
-                        helpText="Reduces contact footprints only in 3DAA sliced output. Viewport supports and mesh exports keep their original dimensions."
+                        label={_(msg`3DAA tip shrink (%)`)}
+                        helpText={_(msg`Reduces contact footprints only in 3DAA sliced output. Viewport supports and mesh exports keep their original dimensions.`)}
                         step={1}
                         precision={0}
                         value={settings.supportTipShrinkPercent}
                         onChange={(value) => updateAaSettings({ supportTipShrinkPercent: Math.round(clampAaNumber(value, 10, 0, 90)) })}
                     />
                     <AaSelectDropdown
-                        label="Tip Compensation Offset Mode"
+                        label={_(msg`Tip Compensation Offset Mode`)}
                         value={overrideEnabled ? settings.tipOffsetMode : 'auto'}
                         disabled={!overrideEnabled}
-                        helpText="Automatic derives penetration offset from Z blur radius and layer height. Enable Override Auto to change the mode."
+                        helpText={_(msg`Automatic derives penetration offset from Z blur radius and layer height. Enable Override Auto to change the mode.`)}
                         onChange={(value) => {
                             const nextMode = value as 'disabled' | 'auto' | 'manual';
                             if (nextMode === 'manual' && settings.tipOffsetMode === 'auto') {
@@ -1927,15 +1942,15 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
                             }
                         }}
                         options={[
-                            { value: 'disabled', label: 'Disabled' },
-                            { value: 'auto', label: 'Automatic' },
-                            { value: 'manual', label: 'Manual' },
+                            { value: 'disabled', label: _(msg`Disabled`) },
+                            { value: 'auto', label: _(msg`Automatic`) },
+                            { value: 'manual', label: _(msg`Manual`) },
                         ]}
                     />
                     {overrideEnabled && settings.tipOffsetMode === 'manual' && (
                         <LabeledNumberInput
-                            label="Compensation Distance (mm)"
-                            helpText="Penetration depth of support tips into the model to compensate for grayscale AA curing softness."
+                            label={_(msg`Compensation Distance (mm)`)}
+                            helpText={_(msg`Penetration depth of support tips into the model to compensate for grayscale AA curing softness.`)}
                             precision={3}
                             step={0.001}
                             value={settings.tipOffsetMm}
@@ -1944,8 +1959,8 @@ export function MaterialAntiAliasingSection({ draft, onChange, lockActivationTog
                     )}
                     {(!overrideEnabled || settings.tipOffsetMode !== 'disabled') && (
                         <LabeledToggleInput
-                            label="Display Offset in Viewport"
-                            helpText="Show calculated penetration distance indicator on support tips in 3D viewport."
+                            label={_(msg`Display Offset in Viewport`)}
+                            helpText={_(msg`Show calculated penetration distance indicator on support tips in 3D viewport.`)}
                             checked={settings.tipOffsetDisplayInUi}
                             onChange={(value) => updateAaSettings({ tipOffsetDisplayInUi: value })}
                         />
@@ -2713,6 +2728,34 @@ function PluginLocalMaterialSettingsSectionsBody({
 }: PluginLocalMaterialSettingsSectionsProps & {
     adapter: NonNullable<PluginLocalMaterialSettingsSectionsProps['adapter']>;
 }) {
+    const { _ } = useLingui();
+    const localizePluginSettingText = (text: string) => {
+        switch (text) {
+            case 'Simple': return _(msg`Simple`);
+            case 'Meta': return _(msg`Meta`);
+            case 'General Settings': return _(msg`General Settings`);
+            case 'Burn In Layers': return _(msg`Burn In Layers`);
+            case 'Burn-in Layers': return _(msg`Burn-in Layers`);
+            case 'Normal Layers': return _(msg`Normal Layers`);
+            case 'Timing': return _(msg`Timing`);
+            case 'Light Settings': return _(msg`Light Settings`);
+            case 'Layer Thickness (mm)': return _(msg`Layer Thickness (mm)`);
+            case 'Transition Layers': return _(msg`Transition Layers`);
+            case 'Burn-in Exposure (s)': return _(msg`Burn-in Exposure (s)`);
+            case 'Burn-in Lift Distance (mm)': return _(msg`Burn-in Lift Distance (mm)`);
+            case 'Burn-in Lift Speed (mm/min)': return _(msg`Burn-in Lift Speed (mm/min)`);
+            case 'Burn-in Retract Speed (mm/min)': return _(msg`Burn-in Retract Speed (mm/min)`);
+            case 'Normal Exposure (s)': return _(msg`Normal Exposure (s)`);
+            case 'Lift Distance (mm)': return _(msg`Lift Distance (mm)`);
+            case 'Lift Speed (mm/min)': return _(msg`Lift Speed (mm/min)`);
+            case 'Retract Speed (mm/min)': return _(msg`Retract Speed (mm/min)`);
+            case 'Wait Before Cure (s)': return _(msg`Wait Before Cure (s)`);
+            case 'Wait After Cure (s)': return _(msg`Wait After Cure (s)`);
+            case 'Wait After Lift (s)': return _(msg`Wait After Lift (s)`);
+            case 'Projector PWM (%)': return _(msg`Projector PWM (%)`);
+            default: return text;
+        }
+    };
     const normalizedOutput = outputFormat.trim().toLowerCase();
     const tabs = React.useMemo(() => {
         const declared = [...(adapter.tabs ?? [])]
@@ -2825,7 +2868,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                     ? { color: 'var(--accent-secondary)', borderColor: 'color-mix(in srgb, var(--accent-secondary), var(--border-subtle) 42%)' }
                                     : { color: 'var(--text-muted)' }}
                             >
-                                {tab.title}
+                                {localizePluginSettingText(tab.title)}
                             </Button>
                         );
                     })}
@@ -2853,7 +2896,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                         const cards = Array.from(cardGroups.entries())
                             .map(([cardId, fields]) => ({
                                 cardId,
-                                cardTitle: cardById.get(cardId)?.title ?? 'General',
+                    cardTitle: localizePluginSettingText(cardById.get(cardId)?.title ?? 'General'),
                                 cardOrder: cardById.get(cardId)?.order ?? 0,
                                 fields: [...fields].sort((a, b) => (a.placement?.order ?? 0) - (b.placement?.order ?? 0)),
                             }))
@@ -2866,7 +2909,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                             >
                                 {!replacementMode && (
                                     <div className="ui-meta font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
-                                        {section.sectionTitle}
+                                        {localizePluginSettingText(section.sectionTitle)}
                                     </div>
                                 )}
                                 {cards.map((card) => {
@@ -2895,7 +2938,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                                 return (
                                                     <LabeledTwoStageNumberInput
                                                         key={field.key}
-                                                        label={field.label}
+                                                        label={localizePluginSettingText(field.label)}
                                                         helpText={field.description}
                                                         disabled={field.disabled}
                                                         firstValue={Number(sanitizedFieldValue)}
@@ -2931,7 +2974,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                             return (
                                                 <LabeledToggleInput
                                                     key={field.key}
-                                                    label={field.label}
+                                                    label={localizePluginSettingText(field.label)}
                                                     helpText={field.description}
                                                     checked={Boolean(fieldValue)}
                                                     disabled={field.disabled}
@@ -2954,7 +2997,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                             return (
                                                 <LabeledTextField
                                                     key={field.key}
-                                                    label={field.label}
+                                                    label={localizePluginSettingText(field.label)}
                                                     helpText={field.description}
                                                     disabled={field.disabled}
                                                     value={String(fieldValue)}
@@ -2969,13 +3012,13 @@ function PluginLocalMaterialSettingsSectionsBody({
                                             return (
                                                 <SelectDropdown
                                                     key={field.key}
-                                                    label={field.label}
+                                                    label={localizePluginSettingText(field.label)}
                                                     value={String(fieldValue)}
                                                     disabled={field.disabled}
                                                     onChange={(nextValue) => setFieldValue(field.key, nextValue)}
                                                     options={field.options.map((option) => ({
                                                         value: option.value,
-                                                        label: option.label,
+                                                        label: localizePluginSettingText(option.label),
                                                     }))}
                                                     className="space-y-1 block"
                                                     labelClassName="font-medium"
@@ -2988,7 +3031,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                             return (
                                                 <LabeledNumberInput
                                                     key={field.key}
-                                                    label={field.label}
+                                                    label={localizePluginSettingText(field.label)}
                                                     helpText={field.description}
                                                     tag={field.tag}
                                                     color={field.color}
@@ -3005,7 +3048,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                         return (
                                             <LabeledInput
                                                 key={field.key}
-                                                label={field.label}
+                                                label={localizePluginSettingText(field.label)}
                                                 helpText={field.description}
                                                 disabled={field.disabled}
                                                 value={String(fieldValue)}
@@ -3022,7 +3065,7 @@ function PluginLocalMaterialSettingsSectionsBody({
                                             className={`rounded-xl border p-3${growsForTextField ? ' flex min-h-0 flex-1 flex-col' : ''}`}
                                             style={{ borderColor: 'var(--border-subtle)', background: 'var(--surface-2)' }}
                                         >
-                                            <div className="ui-meta font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--text-muted)' }}>{card.cardTitle}</div>
+                                            <div className="ui-meta font-semibold uppercase tracking-wide mb-2" style={{ color: 'var(--text-muted)' }}>{localizePluginSettingText(card.cardTitle)}</div>
                                             <div className={`grid grid-cols-1 md:grid-cols-2 gap-2${growsForTextField ? ' min-h-0 flex-1 auto-rows-[minmax(0,1fr)]' : ''}`}>
                                                 {card.fields.map((field) => {
                                                     if (renderedKeys.has(field.key)) return null;
@@ -3155,6 +3198,7 @@ export function ReplacementMaterialEditorShell({
     shareablePrinterIds,
     ownerPrinterId,
 }: ReplacementMaterialEditorShellProps) {
+    const { _ } = useLingui();
     const measureRootRef = React.useRef<HTMLDivElement | null>(null);
     const [minBodyHeight, setMinBodyHeight] = React.useState<number | null>(null);
 
@@ -3235,7 +3279,7 @@ export function ReplacementMaterialEditorShell({
                                 ? (activeTabStyle ?? { color: 'var(--accent-secondary)', borderColor: 'color-mix(in srgb, var(--accent-secondary), var(--border-subtle) 42%)' })
                                 : { color: 'var(--text-muted)' }}
                         >
-                            {tab.title}
+                            {tab.title === 'Simple' ? _(msg`Simple`) : tab.title === 'Meta' ? _(msg`Meta`) : tab.title === 'Anti-Aliasing' ? _(msg`Anti-Aliasing`) : tab.title}
                         </Button>
                     );
                 })}
