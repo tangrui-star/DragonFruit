@@ -37,7 +37,7 @@
   "materialTemplates": [
     {
       "templateId": "fanste-rigid-revo16k-050",
-      "profileVersion": 1,
+      "profileVersion": 2,
       "name": "范思特刚性树脂（灰/红蜡未区分）0.05 mm",
       "brand": "范思特",
       "currencyCode": "CNY",
@@ -84,7 +84,7 @@
   "materialPresets": [
     {
       "templateId": "fanste-rigid-revo16k-050",
-      "profileVersion": 1,
+      "profileVersion": 2,
       "validForPresets": ["phrozen-sonic-mighty-revo-16k-ctb"],
       "name": "范思特刚性树脂（灰/红蜡未区分）0.05 mm",
       "brand": "范思特",

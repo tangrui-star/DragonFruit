@@ -1208,6 +1208,50 @@ function normalizeProfileVersion(value: unknown, fallback = 1): number {
     return Math.max(1, Math.round(numeric));
 }
 
+function backfillRevo16kResinRetractSettings(source: ProfileStoreState): ProfileStoreState {
+    const printerIds = new Set(source.printerProfiles
+        .filter((printer) => resolveOfficialPresetId(printer) === 'phrozen-sonic-mighty-revo-16k-ctb'
+            && printer.display.outputFormat.trim().toLowerCase() === '.ctb'
+            && printer.display.settingsMode === 'twostage')
+        .map((printer) => printer.id));
+    if (printerIds.size === 0) return source;
+
+    let changed = false;
+    const materialProfiles = source.materialProfiles.map((material) => {
+        if (!printerIds.has(material.printerProfileId)
+            || material.brand !== '范思特'
+            || !material.name.startsWith('范思特刚性树脂（灰/红蜡未区分）0.05 mm')
+            || material.locked === true) {
+            return material;
+        }
+
+        const settingsByOutput = material.localSettingsByOutput ?? {};
+        const ctbSettings = { ...(settingsByOutput['.ctb'] ?? settingsByOutput.ctb ?? {}) };
+        let materialChanged = false;
+        for (const [key, value] of Object.entries({
+            retractDistanceMm: 6,
+            retractDistance2Mm: 2,
+            bottomRetractHeight2Mm: 2,
+        })) {
+            if (Object.prototype.hasOwnProperty.call(ctbSettings, key)) continue;
+            ctbSettings[key] = value;
+            materialChanged = true;
+        }
+        if (!materialChanged) return material;
+
+        changed = true;
+        return {
+            ...material,
+            localSettingsByOutput: {
+                ...settingsByOutput,
+                '.ctb': ctbSettings,
+            },
+        };
+    });
+
+    return changed ? { ...source, materialProfiles } : source;
+}
+
 function createDefaultMaterialIdFromTemplateName(name: string): string {
     return `material-default-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
@@ -1700,7 +1744,7 @@ export function hydrateProfilesFromStorage(): void {
             return;
         }
 
-        const sanitized = sanitizeState(parsed);
+        const sanitized = backfillRevo16kResinRetractSettings(sanitizeState(parsed));
         const supportHaloExperimentOn = isExperimentEnabled('support-halo');
         state = supportHaloExperimentOn
             ? sanitized
